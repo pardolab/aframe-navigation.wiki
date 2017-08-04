@@ -194,7 +194,7 @@ __Important:__ The navMapUrl is the reference to the url where it can find nav-m
 
 __layoutView:__ The layout view attribute should be the exact same name as specified in the nav-map.json file.
 
-4) Setup Events
+4) Setup Events - To be completed
 
 Last to traverse links some event listeners will need to be added.
 
