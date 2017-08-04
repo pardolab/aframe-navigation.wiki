@@ -60,7 +60,91 @@ nav-map.json is a file that maps name to urls. Here is an example file:
 
 For now a nav-map.json is required. The name of the file can be changed.
 
-### How to use it
+### Events
+
+Inspired by caseyyee [Aframe UI Widgets](https://github.com/caseyyee/aframe-ui-widgets) we allow the user to listen to events on the elements and then complete actions. 
+
+The issue with events is that the user would need to find each element and add an event listener or every event listener for every action they want to complete. With the nav, element comes go. They appear on one panel and disappear on the other.
+
+What we wanted:
+* A way to setup the events. Then never think about them again.
+* To not have to nest event listeners inside event listeners etc...
+* Have a clean look and feel.
+
+How they turned out:
+
+```javascript
+document.addEventListener("DOMContentLoaded", () => {
+    let scene = document.querySelector('a-scene');
+    scene.addEventListener('onready', function(e) {
+        switch(e.detail.name) {
+            case 'default':
+            e.target.addEventListener('onenter', function(e) {
+                    console.log('onenter', e);
+                    // Do Stuff Here
+            });
+            e.target.addEventListener('onactivate', function(e) {
+                    console.log('onactivate', e);
+                    // Do Stuff Here
+            });
+            e.target.addEventListener('onrelease', function(e) {
+                    console.log('onrelease', e);
+                    // Do Stuff Here
+            });
+            e.target.addEventListener('onleave', function(e) {
+                    console.log('onleave', e);
+                    // Do Stuff Here
+            });
+            break;
+        });
+});
+```
+
+There is some needed nesting of event listeners but overall its clean and easy to use. This can be added in any HTML script or javascript file.
+
+Here is the break down:
+
+We need to wait until the DOM is loaded to fetch the scene.
+Once we have the scene we add a __onready__ event listener.
+
+The onready event fires by all panels and buttons individually after initializing. This is when event listeners should be added.
+
+Here are the event details returned (e.detail):
+```javascript
+{
+  id: The component's element's id attribute
+  name: The name of the component (this is a data attribute also accessible from data.name),
+  data: The data attributes of the component,
+  target: Element of the component
+}
+```
+
+While the ids are specific, the names can be shared among the nav-panels and nav-buttons.
+
+Both panels and button return the following event.
+
+|Events     |Description   |
+|-----------|--------------|
+|onenter    | When the element starts being hovered. raycaster-intersected event.
+|onactivate | When the element is clicked. mousedown event. 
+|onrelease  | When the element is released. mouseup event.
+|onleave    | When the element goes from being hovered to not being hovered. raycaster-intersected-cleared event.
+
+All events happen once. Meaning onenter will only trigger when a cursor enters the element. __Not__ constantly when hovering over the element. (Some bugs might make them happen a few more times. Mostly just onenter and onleave)
+
+The Event details (e.detail) on these event object have an extra attribute:
+```javascript
+{
+  id: The component's element's id attribute
+  name: The name of the component (this is a data attribute also accessible from data.name),
+  data: The data attributes of the component,
+  target: Element of the component,
+  event: The event that was triggered the component.
+}
+```
+ 
+
+# Basic Tutorial
 
 1) Create the view structure with at least one layout and panel HTML file.
 ```sh
