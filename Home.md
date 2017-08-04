@@ -193,5 +193,47 @@ views
 __Important:__ The navMapUrl is the reference to the url where it can find nav-map.json. Not just the file name. In this case it is just the file_name. This will depend on where the file is located in the project, and how the files are being served up.
 
 __layoutView:__ The layout view attribute should be the exact same name as specified in the nav-map.json file.
+
 4) Setup Events
+
+Last to traverse links some event listeners will need to be added.
+
+__TODO move to nav-link component__
+
+```javascript
+document.addEventListener("DOMContentLoaded", () => {
+    let scene = document.querySelector('a-scene');
+    scene.addEventListener('onready', function(e) {
+        switch(e.detail.name) {
+            case 'link': {
+                e.target.addEventListener('onenter', function(e) {
+                    console.log('onenter', e);
+                });
+                e.target.addEventListener('onactivate', function(e) {
+                    let panel = e.detail.target.parentEl.components['nav-panel'];
+                    let comp = e.detail.target.components;
+                    let link = e.detail.data.link;
+
+                    if (link !== "" && panel !== undefined) {
+                        panel.goToPanel(link, {
+                            panelName: e.detail.data.linkName
+                        });
+                    } else {
+                        console.log('Link click failed', e);
+                    }
+                });
+            }
+        }
+    });
+});
+```
+This binds a traversing of panels functionality found in the helloworld demo to the name __link__.
+
+Just name any button link and it will take you where the button's link attribute is assigned.
+```html
+<a-entity nav-button="label:Home; shape:circle; radius:0.2; name:link; link:home;"></a-entity>
+```
+
+
+
 
